@@ -1,0 +1,35 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+
+      - name: Compile Java
+        run: javac ServerWrapper.java
+
+      - name: Create Manifest
+        run: |
+          echo 'Manifest-Version: 1.0' > Manifest.mf
+          echo 'Main-Class: ServerWrapper' >> Manifest.mf
+
+      - name: Build JAR
+        run: jar cvfm server.jar Manifest.mf ServerWrapper.class
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-wrapper
+          path: server.jar
